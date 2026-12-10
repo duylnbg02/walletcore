@@ -1,5 +1,6 @@
 package com.walletcore.service.impl;
 
+import com.walletcore.annotation.AuditLog;
 import com.walletcore.dto.request.ChangePinRequest;
 import com.walletcore.dto.request.SetupPinRequest;
 import com.walletcore.entity.User;
@@ -24,6 +25,7 @@ public class UserServiceImpl implements UserService {
     private final PinAttemptService pinAttemptService;
 
     @Override
+    @AuditLog(action = "PIN_SETUP")
     @Transactional
     public void setupPin(UUID userId, SetupPinRequest request) {
         String pin = request.getPin();
@@ -60,6 +62,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @AuditLog(action = "PIN_CHANGED")
     @Transactional
     public void changePin(UUID userId, ChangePinRequest request) {
         String oldPin = request.getOldPin();
