@@ -15,6 +15,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
 
@@ -46,9 +47,14 @@ public class AuditLogAspect {
             return result;
 
         } catch (Throwable ex) {
-            description = ex.getClass().getSimpleName();
+            if (ex instanceof ResponseStatusException exception
+                    && exception.getReason() != null
+                    && !exception.getReason().isBlank()) {
+                description = exception.getReason();
+            } else {
+                description = ex.getClass().getSimpleName();
+            }
             throw ex;
-
         } finally {
             long executionTime =
                     (System.nanoTime() - startTime) / 1_000_000;
